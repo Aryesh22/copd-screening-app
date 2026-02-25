@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🫁 COPD Screening App
 
-## Getting Started
+An AI-powered respiratory health screening app with:
+- **Chat-based COPD risk assessment**
+- **Chest X-ray analysis** using Groq + Llama 4 Vision (Gen AI)
 
-First, run the development server:
+---
 
+## 🚀 Setup Guide
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v18+)
+- [Python 3.9+](https://www.python.org/)
+- A free [Groq API key](https://console.groq.com) (no credit card needed)
+
+---
+
+### 1. Clone the repo
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/Aryesh22/copd-screening-app.git
+cd copd-screening-app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Start the Backend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd backend
 
-## Learn More
+# Create virtual environment
+python3 -m venv venv
+source venv/bin/activate        # Mac/Linux
+# venv\Scripts\activate         # Windows
 
-To learn more about Next.js, take a look at the following resources:
+# Install dependencies
+pip install -r requirements.txt
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Add your Groq API key
+cp .env.example .env
+# Open .env and paste your key: GROQ_API_KEY=gsk_...
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Start backend
+python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
 
-## Deploy on Vercel
+Backend runs at: `http://localhost:8000`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Start the Frontend
+
+Open a **new terminal** in the project root:
+
+```bash
+npm install
+npm run dev
+```
+
+Frontend runs at: `http://localhost:3000`
+
+---
+
+### 4. Get a Free Groq API Key
+
+1. Go to [console.groq.com](https://console.groq.com)
+2. Sign in with Google
+3. Click **API Keys** → **Create API Key**
+4. Copy the key and paste it in `backend/.env`
+
+---
+
+## 🧠 Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js + TypeScript |
+| Backend | FastAPI (Python) |
+| AI Model | Llama 4 Vision via Groq |
+| Styling | Tailwind CSS |
+
+## ⚠️ Disclaimer
+
+This is a hackathon project. Not a substitute for professional medical advice.
