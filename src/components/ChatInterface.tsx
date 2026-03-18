@@ -1,16 +1,8 @@
-
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Message } from './Message'; // Import Message component (adjust path if needed)
-import {
-    INITIAL_QUESTION_ID,
-    QUESTIONS,
-    calculateRisk,
-    ScreeningState,
-    Question
-} from '../lib/screening-logic';
-import { Send, RefreshCw, AlertTriangle, CheckCircle, Info } from 'lucide-react';
+import { Message } from './Message';
+import { Send, RefreshCw, Loader2, Stethoscope, Zap, Sparkles } from 'lucide-react';
 
 interface ChatMessage {
     id: string;
@@ -18,15 +10,22 @@ interface ChatMessage {
     content: string;
 }
 
+const QUICK_STARTERS = [
+    "I've been coughing a lot lately",
+    "I get breathless going up stairs",
+    "I'm a smoker and worried about my lungs",
+    "I have chest tightness in the morning",
+];
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
+
 export const ChatInterface: React.FC = () => {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
-    const [screeningState, setScreeningState] = useState<ScreeningState>({
-        currentQuestionId: INITIAL_QUESTION_ID,
-        answers: {},
-        isComplete: false
-    });
     const [inputText, setInputText] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [sessionHistory, setSessionHistory] = useState<{ role: string; content: string }[]>([]);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLTextAreaElement>(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -34,177 +33,224 @@ export const ChatInterface: React.FC = () => {
 
     useEffect(() => {
         scrollToBottom();
-    }, [messages]);
+    }, [messages, isLoading]);
 
-    // Initial message
     useEffect(() => {
-        if (messages.length === 0 && screeningState.currentQuestionId) {
-            const q = QUESTIONS[screeningState.currentQuestionId];
-            if (q) {
-                addBotMessage(q.text);
-            }
-        }
+        sendToAI([], true);
     }, []);
 
-    const addBotMessage = (text: string) => {
-        setMessages(prev => [...prev, { id: Date.now().toString(), role: 'assistant', content: text }]);
+    const addMessage = (role: 'user' | 'assistant', content: string) => {
+        setMessages(prev => [...prev, { id: Date.now().toString() + Math.random(), role, content }]);
     };
 
-    const addUserMessage = (text: string) => {
-        setMessages(prev => [...prev, { id: Date.now().toString(), role: 'user', content: text }]);
-    };
+    const sendToAI = async (history: { role: string; content: string }[], isOpening = false) => {
+        setIsLoading(true);
+        try {
+            const response = await fetch(`${BACKEND_URL}/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: history }),
+            });
 
-    const handleAnswer = (answer: string) => {
-        if (screeningState.isComplete) return;
-
-        addUserMessage(answer);
-
-        const currentQ = QUESTIONS[screeningState.currentQuestionId!];
-        if (!currentQ) return;
-
-        // Store answer
-        const nextQId = currentQ.next(answer);
-
-        // Update state
-        setScreeningState(prev => {
-            const newAnswers = { ...prev.answers, [currentQ.id]: answer.toLowerCase() };
-
-            // Check if finished
-            if (!nextQId) {
-                const result = calculateRisk(newAnswers);
-                return {
-                    ...prev,
-                    answers: newAnswers,
-                    currentQuestionId: null,
-                    isComplete: true,
-                    riskLevel: result.level,
-                    riskReason: result.reason
-                };
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
             }
 
-            return {
-                ...prev,
-                answers: newAnswers,
-                currentQuestionId: nextQId
-            };
-        });
+            const data = await response.json();
+            const reply = data.reply || "I'm sorry, I couldn't generate a response. Please try again.";
 
-        if (nextQId) {
-            setTimeout(() => {
-                const nextQ = QUESTIONS[nextQId];
-                addBotMessage(nextQ.text);
-            }, 500);
-        } else {
-            // Calculate result immediately effectively (state update is async, so we do it in effect or helper)
-            // But we calculated above for state. Let's use a timeout for the result message.
-            setTimeout(() => {
-                // We need to re-calculate here or rely on the state update in next render?
-                // To be safe and simple, let's recalculate or pull from logic
-                const newAnswers = { ...screeningState.answers, [currentQ.id]: answer.toLowerCase() };
-                const result = calculateRisk(newAnswers);
+            addMessage('assistant', reply);
+            setSessionHistory(prev => [...prev, { role: 'assistant', content: reply }]);
+        } catch (err) {
+            const errorMsg = isOpening
+                ? "Hello! I'm Dr. COPD, your respiratory health assistant. I'm here to help you understand your risk and give advice about COPD. What brings you here today?"
+                : "Sorry, I'm having trouble connecting to the server. Please make sure the backend is running.";
+            addMessage('assistant', errorMsg);
+            if (!isOpening) {
+                setSessionHistory(prev => [...prev, { role: 'assistant', content: errorMsg }]);
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
-                let resultMsg = `**Screening Complete**\n\nResult: **${result.level} Risk**\n\n${result.reason}`;
+    const handleSend = async (text?: string) => {
+        const msgText = (text || inputText).trim();
+        if (!msgText || isLoading) return;
 
-                if (result.level === 'High' || result.level === 'Emergency') {
-                    resultMsg += "\n\n**Recommendation:** Please see a pulmonologist or doctor as soon as possible for a proper evaluation.";
-                } else if (result.level === 'Moderate') {
-                    resultMsg += "\n\n**Recommendation:** It is advisable to consult a doctor and consider a spirometry test to check your lung function.";
-                } else {
-                    resultMsg += "\n\n**Recommendation:** Keep a healthy lifestyle and avoid smoking. If symptoms appear, consult a doctor.";
-                }
+        setInputText('');
+        addMessage('user', msgText);
 
-                addBotMessage(resultMsg);
-            }, 600);
+        const newHistory = [...sessionHistory, { role: 'user', content: msgText }];
+        setSessionHistory(newHistory);
+
+        await sendToAI(newHistory);
+        inputRef.current?.focus();
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
         }
     };
 
     const handleRestart = () => {
         setMessages([]);
-        setScreeningState({
-            currentQuestionId: INITIAL_QUESTION_ID,
-            answers: {},
-            isComplete: false
-        });
-        // Re-trigger welcome message
-        setTimeout(() => {
-            const q = QUESTIONS[INITIAL_QUESTION_ID];
-            addBotMessage(q.text);
-        }, 100);
+        setSessionHistory([]);
+        setInputText('');
+        setTimeout(() => sendToAI([], true), 100);
     };
 
-    const currentQuestion = screeningState.currentQuestionId ? QUESTIONS[screeningState.currentQuestionId] : null;
-
     return (
-        <div className="flex flex-col h-[700px] w-full max-w-2xl mx-auto bg-slate-50 rounded-xl shadow-xl overflow-hidden border border-slate-200">
+        <div style={{
+            display: 'flex', flexDirection: 'column', height: 700, width: '100%', maxWidth: 672,
+            margin: '0 auto', background: '#f8fafc', overflow: 'hidden',
+        }}>
             {/* Header */}
-            <div className="bg-emerald-700 p-4 text-white flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <div className="bg-white/20 p-2 rounded-lg">
-                        <RefreshCw size={20} className="text-white" />
+            <div style={{
+                background: 'linear-gradient(135deg, #047857, #064e3b)',
+                padding: '1rem 1.25rem', color: 'white',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                position: 'relative', overflow: 'hidden',
+            }}>
+                <div style={{ position: 'absolute', top: -15, right: -15, width: 60, height: 60, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', pointerEvents: 'none' }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', position: 'relative', zIndex: 1 }}>
+                    <div style={{ background: 'rgba(255,255,255,0.15)', padding: '0.45rem', borderRadius: 10, display: 'flex', backdropFilter: 'blur(8px)' }}>
+                        <Stethoscope size={20} color="white" />
                     </div>
                     <div>
-                        <h1 className="font-bold text-lg">COPD Screening Assistant</h1>
-                        <p className="text-emerald-100 text-xs">Automated Risk Assessment</p>
+                        <h1 style={{ fontWeight: 700, fontSize: '1.05rem', lineHeight: 1.2 }}>Dr. COPD Assistant</h1>
+                        <p style={{ fontSize: '0.7rem', opacity: 0.8, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                            <Zap size={10} color="#fde047" />
+                            AI-Powered · Advice Only
+                        </p>
                     </div>
                 </div>
-                <button onClick={handleRestart} className="text-xs bg-emerald-800 hover:bg-emerald-600 px-3 py-1.5 rounded-full transition-colors">
+                <button
+                    onClick={handleRestart}
+                    style={{
+                        fontSize: '0.75rem', background: 'rgba(255,255,255,0.12)', border: 'none',
+                        padding: '0.4rem 0.85rem', borderRadius: 999, color: 'white',
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                        fontWeight: 600, transition: 'all 0.2s ease', position: 'relative', zIndex: 1,
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
+                >
+                    <RefreshCw size={12} />
                     Restart
                 </button>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
-                {messages.map((msg, idx) => (
-                    <Message key={idx} role={msg.role} content={msg.content} />
+            <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.85rem', background: '#f8fafc' }}>
+                {messages.map((msg) => (
+                    <Message key={msg.id} role={msg.role} content={msg.content} />
                 ))}
+
+                {/* Typing indicator */}
+                {isLoading && (
+                    <div style={{ display: 'flex', alignItems: 'start', gap: '0.5rem' }}>
+                        <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg, #10b981, #047857)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(16,185,129,0.25)' }}>
+                            <Stethoscope size={14} color="white" />
+                        </div>
+                        <div style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '16px 16px 16px 4px', padding: '0.7rem 1rem', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <span style={{ fontSize: '0.72rem', color: '#94a3b8', marginRight: 2 }}>Thinking</span>
+                                {[0, 1, 2].map(i => (
+                                    <span key={i} style={{
+                                        width: 7, height: 7, borderRadius: '50%',
+                                        background: 'linear-gradient(135deg, #10b981, #0d9488)',
+                                        display: 'inline-block',
+                                        animation: `subtleBounce 1s ease-in-out ${i * 0.15}s infinite`,
+                                    }} />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
                 <div ref={messagesEndRef} />
             </div>
 
+            {/* Quick starters */}
+            {messages.length <= 1 && !isLoading && (
+                <div style={{ padding: '0 1rem 0.5rem' }}>
+                    <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginBottom: '0.5rem', fontWeight: 500 }}>
+                        <Sparkles size={11} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
+                        Quick start — tap to begin:
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                        {QUICK_STARTERS.map((s) => (
+                            <button
+                                key={s}
+                                onClick={() => handleSend(s)}
+                                style={{
+                                    fontSize: '0.75rem', background: '#f0fdfa', color: '#0d9488',
+                                    border: '1px solid #ccfbf1', padding: '0.4rem 0.85rem',
+                                    borderRadius: 999, cursor: 'pointer', fontWeight: 600,
+                                    transition: 'all 0.2s ease',
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.background = '#ccfbf1'; e.currentTarget.style.borderColor = '#99f6e4'; }}
+                                onMouseLeave={e => { e.currentTarget.style.background = '#f0fdfa'; e.currentTarget.style.borderColor = '#ccfbf1'; }}
+                            >
+                                {s}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+
             {/* Input Area */}
-            <div className="p-4 bg-white border-t border-slate-200">
-                {!screeningState.isComplete && currentQuestion ? (
-                    <div className="space-y-3">
-                        {currentQuestion.type === 'yes_no' && (
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => handleAnswer('Yes')}
-                                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-lg transition-colors shadow-sm"
-                                >
-                                    Yes
-                                </button>
-                                <button
-                                    onClick={() => handleAnswer('No')}
-                                    className="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium py-3 rounded-lg transition-colors shadow-sm"
-                                >
-                                    No
-                                </button>
-                            </div>
+            <div style={{ padding: '1rem', background: 'white', borderTop: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'end' }}>
+                    <textarea
+                        ref={inputRef}
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Describe your symptoms or ask a question..."
+                        rows={2}
+                        disabled={isLoading}
+                        style={{
+                            flex: 1, resize: 'none', border: '1px solid #e2e8f0',
+                            borderRadius: 14, padding: '0.75rem 1rem', fontSize: '0.875rem',
+                            color: '#0f172a', fontFamily: "'Inter', sans-serif",
+                            outline: 'none', transition: 'all 0.2s ease',
+                            opacity: isLoading ? 0.5 : 1,
+                            background: '#f8fafc',
+                        }}
+                        onFocus={e => { e.currentTarget.style.borderColor = '#0d9488'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13,148,136,0.1)'; e.currentTarget.style.background = 'white'; }}
+                        onBlur={e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.background = '#f8fafc'; }}
+                    />
+                    <button
+                        onClick={() => handleSend()}
+                        disabled={isLoading || !inputText.trim()}
+                        style={{
+                            background: isLoading || !inputText.trim() ? '#e2e8f0' : 'linear-gradient(135deg, #10b981, #047857)',
+                            color: isLoading || !inputText.trim() ? '#94a3b8' : 'white',
+                            border: 'none', padding: '0.75rem', borderRadius: 14,
+                            cursor: isLoading || !inputText.trim() ? 'not-allowed' : 'pointer',
+                            transition: 'all 0.2s ease', flexShrink: 0,
+                            boxShadow: isLoading || !inputText.trim() ? 'none' : '0 2px 10px rgba(16,185,129,0.3)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        }}
+                    >
+                        {isLoading ? (
+                            <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} />
+                        ) : (
+                            <Send size={20} />
                         )}
-                        {currentQuestion.type === 'multi_choice' && currentQuestion.options && (
-                            <div className="flex flex-wrap gap-2">
-                                {currentQuestion.options.map(opt => (
-                                    <button
-                                        key={opt}
-                                        onClick={() => {
-                                            if (opt === 'Restart') handleRestart();
-                                            // Add handling for other multi-choice scenarios if they existed
-                                        }}
-                                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-lg"
-                                    >
-                                        {opt}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    <div className="flex gap-2 justify-center">
-                        <button onClick={handleRestart} className="flex items-center gap-2 text-emerald-700 font-medium hover:underline">
-                            <RefreshCw size={16} /> Start New Screening
-                        </button>
-                    </div>
-                )}
+                    </button>
+                </div>
+                <p style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '0.5rem', textAlign: 'center', fontWeight: 500 }}>
+                    This is an AI assistant. Not a substitute for professional medical advice.
+                </p>
             </div>
+
+            <style>{`
+                @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+            `}</style>
         </div>
     );
 };

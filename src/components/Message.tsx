@@ -11,19 +11,30 @@ export const Message: React.FC<MessageProps> = ({ role, content }) => {
     const isUser = role === 'user';
 
     return (
-        <div className={`flex w-full mb-4 ${isUser ? 'justify-end' : 'justify-start'}`}>
-            <div className={`flex max-w-[80%] ${isUser ? 'flex-row-reverse' : 'flex-row'} items-start gap-2`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isUser ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white'}`}>
-                    {isUser ? <User size={16} /> : <Bot size={16} />}
+        <div style={{ display: 'flex', width: '100%', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
+            <div style={{ display: 'flex', maxWidth: '80%', flexDirection: isUser ? 'row-reverse' : 'row', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <div style={{
+                    width: 32, height: 32, borderRadius: '50%',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    flexShrink: 0,
+                    background: isUser ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)' : 'linear-gradient(135deg, #10b981, #047857)',
+                    color: 'white',
+                    boxShadow: isUser ? '0 2px 8px rgba(59,130,246,0.25)' : '0 2px 8px rgba(16,185,129,0.25)',
+                }}>
+                    {isUser ? <User size={15} /> : <Bot size={15} />}
                 </div>
                 <div
-                    className={`p-3 rounded-2xl text-sm leading-relaxed shadow-sm ${isUser
-                            ? 'bg-blue-600 text-white rounded-tr-none'
-                            : 'bg-white border border-slate-100 text-slate-700 rounded-tl-none'
-                        }`}
+                    style={{
+                        padding: '0.75rem 1rem', fontSize: '0.875rem', lineHeight: 1.65,
+                        borderRadius: isUser ? '16px 4px 16px 16px' : '4px 16px 16px 16px',
+                        background: isUser ? 'linear-gradient(135deg, #3b82f6, #2563eb)' : 'white',
+                        color: isUser ? 'white' : '#334155',
+                        border: isUser ? 'none' : '1px solid #e2e8f0',
+                        boxShadow: isUser ? '0 2px 10px rgba(59,130,246,0.2)' : '0 1px 4px rgba(0,0,0,0.04)',
+                    }}
                 >
                     {content.split('\n').map((line, i) => (
-                        <p key={i} className={i > 0 ? 'mt-2' : ''}>{line}</p>
+                        <p key={i} style={{ marginTop: i > 0 ? '0.5rem' : 0 }}>{line}</p>
                     ))}
                 </div>
             </div>
