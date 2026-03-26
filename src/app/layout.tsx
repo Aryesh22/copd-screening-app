@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "RespiraHealth – COPD & Respiratory Health Hub",
+  title: "New App - COPD & Respiratory Health Hub",
   description: "Your trusted source for COPD screening, respiratory health tools, AI-powered X-ray analysis, and expert wellness advice.",
 };
 
