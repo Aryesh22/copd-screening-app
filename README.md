@@ -21,7 +21,7 @@ git clone https://github.com/Aryesh22/copd-screening-app.git
 cd copd-screening-app
 ```
 
----
+---j
 
 ### 2. Start the Backend
 

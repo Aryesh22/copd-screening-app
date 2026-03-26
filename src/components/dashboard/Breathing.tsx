@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { HarmonicEcho } from './HarmonicEcho';
 
 /* ─── Exercise definitions ─── */
 type Phase = { label: string; duration: number; color: string; maxR: number };
@@ -86,25 +85,32 @@ function BreathingModal({ ex, onClose, onComplete }: {
     const [elapsed, setElapsed] = useState(0);
     const totalSecs = ex.duration * 60;
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const phaseTimeRef = useRef(0);
     const phase = ex.phases[phaseIdx];
     const isInhale = phase.label === 'Breathe In';
     const isHold = phase.label === 'Hold';
     const isExhale = !isInhale && !isHold;
 
     useEffect(() => {
+        phaseTimeRef.current = 0;
+        setPhaseTime(0);
         timerRef.current = setInterval(() => {
             setElapsed(e => {
                 if (e + 1 >= totalSecs) { clearInterval(timerRef.current!); setTimeout(onComplete, 800); return totalSecs; }
                 return e + 1;
             });
-            setPhaseTime(pt => {
-                const next = pt + 1;
-                if (next >= phase.duration) { setPhaseIdx(pi => (pi + 1) % ex.phases.length); return 0; }
-                return next;
-            });
+            const next = phaseTimeRef.current + 1;
+            if (next >= phase.duration) {
+                phaseTimeRef.current = 0;
+                setPhaseTime(0);
+                setPhaseIdx(pi => (pi + 1) % ex.phases.length);
+            } else {
+                phaseTimeRef.current = next;
+                setPhaseTime(next);
+            }
         }, 1000);
         return () => clearInterval(timerRef.current!);
-    }, [phaseIdx, phase.duration, totalSecs, onComplete]);
+    }, [phaseIdx, phase.duration, totalSecs, onComplete, ex.phases.length]);
 
     const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     const prog = elapsed / totalSecs;
@@ -289,7 +295,6 @@ export default function Breathing() {
     const [active, setActive] = useState<Exercise | null>(null);
     const [completed, setCompleted] = useState<Set<string>>(new Set());
     const [showComplete, setShowComplete] = useState<string | null>(null);
-    const [tab, setTab] = useState<'guided' | 'harmonic'>('guided');
 
     const handleComplete = useCallback(() => {
         if (!active) return;
@@ -312,34 +317,7 @@ export default function Breathing() {
             <h1 style={{ fontWeight: 800, fontSize: '1.7rem', color: '#111827', marginBottom: 4 }}>Breathing Exercises</h1>
             <p style={{ color: '#6b7280', fontSize: '0.88rem', marginBottom: '1.25rem' }}>Strengthen your lungs with guided techniques</p>
 
-            {/* Tab switcher */}
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', background: '#f1f5f9', borderRadius: 12, padding: '0.3rem', width: 'fit-content' }}>
-                <button
-                    onClick={() => setTab('guided')}
-                    style={{
-                        padding: '0.5rem 1.25rem', borderRadius: 9, border: 'none', cursor: 'pointer',
-                        fontWeight: 700, fontSize: '0.85rem', transition: 'all 0.2s',
-                        background: tab === 'guided' ? 'white' : 'transparent',
-                        color: tab === 'guided' ? '#111827' : '#6b7280',
-                        boxShadow: tab === 'guided' ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
-                    }}
-                >🫁 Guided Exercises</button>
-                <button
-                    onClick={() => setTab('harmonic')}
-                    style={{
-                        padding: '0.5rem 1.25rem', borderRadius: 9, border: 'none', cursor: 'pointer',
-                        fontWeight: 700, fontSize: '0.85rem', transition: 'all 0.2s',
-                        background: tab === 'harmonic' ? 'white' : 'transparent',
-                        color: tab === 'harmonic' ? '#7c3aed' : '#6b7280',
-                        boxShadow: tab === 'harmonic' ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
-                    }}
-                >🎵 Harmonic Echo</button>
-            </div>
-
-            {tab === 'harmonic' && <HarmonicEcho />}
-
-            {tab === 'guided' && <>
-                {/* Stats */}
+            {/* Stats */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem', marginBottom: '1.75rem' }}>
                     {stats.map((s, i) => (
                         <div key={i} style={{ background: 'white', border: '1px solid #f3f4f6', borderRadius: 14, padding: '1.1rem', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
@@ -397,7 +375,7 @@ export default function Breathing() {
                         );
                     })}
                 </div>
-            </>}
+
         </div>
     );
 }

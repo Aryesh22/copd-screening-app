@@ -7,6 +7,7 @@ import Medications from '../../components/dashboard/Medications';
 import Breathing from '../../components/dashboard/Breathing';
 import HealthLog from '../../components/dashboard/HealthLog';
 
+
 type Section = 'dashboard' | 'medications' | 'breathing' | 'healthlog' | 'emergency';
 
 const VALID_SECTIONS: Section[] = ['dashboard', 'medications', 'breathing', 'healthlog', 'emergency'];
@@ -16,6 +17,7 @@ const NAV_ITEMS: { id: Section; label: string; icon: React.ReactNode }[] = [
     { id: 'medications', label: 'Medications', icon: <Pill size={18} /> },
     { id: 'breathing', label: 'Breathing', icon: <BreathIcon size={18} /> },
     { id: 'healthlog', label: 'Health Log', icon: <FileText size={18} /> },
+
     { id: 'emergency', label: 'Emergency', icon: <Phone size={18} /> },
 ];
 
@@ -43,6 +45,7 @@ export default function DashboardPage() {
             case 'medications': return <Medications />;
             case 'breathing': return <Breathing />;
             case 'healthlog': return <HealthLog />;
+
             case 'emergency': return <EmergencySection />;
         }
     };

@@ -91,6 +91,11 @@ export default function Home() {
 
     const handleNavItem = (section: string, label: string, item: string) => {
         if (section === 'dashboard') {
+            if (item === 'Harmonic Echo') {
+                window.open('/harmonicecho', '_blank');
+                setOpenNav(null); setMobileOpen(false);
+                return;
+            }
             const sectionMap: Record<string, string> = {
                 'Overview': 'dashboard', 'Medications': 'medications',
                 'Breathing': 'breathing', 'Health Log': 'healthlog', 'Emergency': 'emergency',
@@ -295,10 +300,10 @@ export default function Home() {
                         }}
                     >
                         {[
-                            { value: '98%',  label: 'AI Accuracy'    },
+                            { value: '98%', label: 'AI Accuracy' },
                             { value: '50K+', label: 'Scans Analysed' },
-                            { value: '<30s', label: 'Results Time'   },
-                            { value: '24/7', label: 'AI Available'   },
+                            { value: '<30s', label: 'Results Time' },
+                            { value: '24/7', label: 'AI Available' },
                         ].map(s => (
                             <div key={s.label} className="hero-stat">
                                 <span className="hero-stat-value">{s.value}</span>
@@ -376,8 +381,8 @@ export default function Home() {
                         <div style={{ display: 'flex', gap: '1.8rem', flexWrap: 'wrap' }}>
                             {[
                                 { value: '300M+', label: 'Affected globally' },
-                                { value: '3rd',   label: 'Leading cause of death' },
-                                { value: '90%',   label: 'Cases preventable' },
+                                { value: '3rd', label: 'Leading cause of death' },
+                                { value: '90%', label: 'Cases preventable' },
                             ].map(s => (
                                 <div key={s.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                                     <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '-0.02em', lineHeight: 1 }}>{s.value}</span>
@@ -521,6 +526,8 @@ export default function Home() {
                                         boxShadow: 'var(--shadow-md)',
                                         textAlign: 'left',
                                         width: '100%',
+                                        display: 'flex',
+                                        flexDirection: 'column',
                                         animationDelay: `${i * 80}ms`,
                                         ['--wellness-color' as string]: color,
                                         ['--wellness-shadow' as string]: `${color}40`,
@@ -529,22 +536,8 @@ export default function Home() {
                                     {/* Gradient accent bar */}
                                     <div style={{ height: 4, background: `linear-gradient(90deg, ${color}, ${color}66)`, borderRadius: '16px 16px 0 0' }} />
                                     <div style={{ padding: '1.1rem 1.2rem 1.2rem' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.65rem' }}>
-                                            <div
-                                                className="wellness-icon-badge"
-                                                style={{
-                                                    width: 42,
-                                                    height: 42,
-                                                    borderRadius: 12,
-                                                    background: `${color}12`,
-                                                    fontSize: '1.3rem',
-                                                    flexShrink: 0,
-                                                    border: `1px solid ${color}25`,
-                                                }}
-                                            >
-                                                {w.icon}
-                                            </div>
-                                            <span style={{ fontSize: '0.66rem', fontWeight: 800, color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>{w.category}</span>
+                                        <div style={{ marginBottom: '0.65rem' }}>
+                                            <span style={{ fontSize: '0.95rem', fontWeight: 800, color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>{w.category}</span>
                                         </div>
                                         <h4 style={{ fontWeight: 700, fontSize: '0.9rem', color: '#e2e8f0', marginBottom: '0.4rem', lineHeight: 1.35 }}>{w.title}</h4>
                                         <p style={{ fontSize: '0.78rem', color: '#64748b', lineHeight: 1.6 }}>{w.desc}</p>
@@ -577,13 +570,13 @@ export default function Home() {
                     </div>
                     <div ref={carouselRef} className="scroll-carousel">
                         {TOPICS.map((t, i) => (
-                            <button key={i} className="topic-card" onClick={() => setContentModal({ kind: 'topic', data: t })} style={{ width: 230, background: 'var(--card-bg)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', cursor: 'pointer', boxShadow: 'var(--shadow-md)', border: '1px solid rgba(255,255,255,0.07)', flexShrink: 0, padding: 0, textAlign: 'left' }}>
+                            <button key={i} className="topic-card" onClick={() => setContentModal({ kind: 'topic', data: t })} style={{ width: 280, background: 'var(--card-bg)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', cursor: 'pointer', boxShadow: 'var(--shadow-md)', border: '1px solid rgba(255,255,255,0.07)', flexShrink: 0, padding: 0, textAlign: 'left' }}>
                                 <div style={{ position: 'relative', overflow: 'hidden' }}>
-                                    <img src={t.img} alt={t.label} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                                    <img src={t.img} alt={t.label} style={{ width: '100%', height: 240, objectFit: 'cover', display: 'block' }} />
                                     <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%', background: 'linear-gradient(to top, rgba(6,13,26,0.85), transparent)', pointerEvents: 'none' }} />
                                 </div>
                                 <div style={{ padding: '0.85rem 1rem' }}>
-                                    <p style={{ fontWeight: 700, fontSize: '0.92rem', color: '#e2e8f0', letterSpacing: '-0.01em' }}>{t.label}</p>
+                                    <p style={{ fontWeight: 700, fontSize: '0.92rem', color: '#ffffff', letterSpacing: '-0.01em' }}>{t.label}</p>
                                     <p style={{ fontSize: '0.72rem', color: 'var(--primary)', marginTop: 3, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 3 }}>Learn more <ChevronRight size={12} /></p>
                                 </div>
                             </button>
@@ -679,6 +672,7 @@ export default function Home() {
                     category="Health Topic"
                     img={contentModal.data.img}
                     content={contentModal.data.description}
+                    symptoms={contentModal.data.symptoms}
                     tips={contentModal.data.facts}
                     accentColor="#0d9488"
                 />

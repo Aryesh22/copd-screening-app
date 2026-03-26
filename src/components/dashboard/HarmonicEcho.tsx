@@ -328,21 +328,20 @@ export const HarmonicEcho: React.FC = () => {
             )}
 
             {/* Start Button */}
-            {phase === 'idle' && (
+            {phase === 'idle' && permissionStatus === 'granted' && (
                 <button
                     onClick={startGame}
-                    disabled={permissionStatus !== 'granted'}
                     style={{
                         width: '100%', fontWeight: 700, padding: '0.75rem', borderRadius: 10,
-                        border: 'none', cursor: permissionStatus === 'granted' ? 'pointer' : 'not-allowed',
+                        border: 'none', cursor: 'pointer',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                         marginBottom: '1.25rem', fontSize: '0.95rem',
-                        background: permissionStatus === 'granted' ? 'linear-gradient(135deg, #7c3aed, #5b21b6)' : '#e5e7eb',
-                        color: permissionStatus === 'granted' ? 'white' : '#9ca3af',
-                        boxShadow: permissionStatus === 'granted' ? '0 4px 12px rgba(124,58,237,0.35)' : 'none',
+                        background: 'linear-gradient(135deg, #7c3aed, #5b21b6)',
+                        color: 'white',
+                        boxShadow: '0 4px 12px rgba(124,58,237,0.35)',
                         transition: 'opacity 0.2s',
                     }}
-                    onMouseEnter={e => { if (permissionStatus === 'granted') e.currentTarget.style.opacity = '0.88'; }}
+                    onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}
                     onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
                 >
                     <Music size={20} />
@@ -353,7 +352,7 @@ export const HarmonicEcho: React.FC = () => {
             {/* HUD */}
             {phase === 'playing' && (
                 <div style={{ marginBottom: '1rem', padding: '1rem', background: 'linear-gradient(135deg, #f5f3ff, #eef2ff)', borderRadius: 10, border: '1px solid #ddd6fe' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, textAlign: 'center' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, textAlign: 'center' }}>
                         <div>
                             <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 2 }}>Time</p>
                             <p style={{ fontSize: '1.25rem', fontWeight: 800, color: timeLeft <= 10 ? '#ef4444' : '#7c3aed' }}>{formatTime(timeLeft)}</p>
@@ -361,12 +360,6 @@ export const HarmonicEcho: React.FC = () => {
                         <div>
                             <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 2 }}>Score</p>
                             <p style={{ fontSize: '1.25rem', fontWeight: 800, color: '#059669' }}>{score}</p>
-                        </div>
-                        <div>
-                            <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 2 }}>Stability</p>
-                            <p style={{ fontSize: '1.25rem', fontWeight: 800, color: stability > 70 ? '#16a34a' : stability > 40 ? '#d97706' : '#dc2626' }}>
-                                {stability}%
-                            </p>
                         </div>
                         <div>
                             <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 2 }}>Input</p>
@@ -433,14 +426,10 @@ export const HarmonicEcho: React.FC = () => {
             {phase === 'done' && (
                 <div style={{ padding: '1.5rem', background: 'linear-gradient(135deg, #f5f3ff, #eef2ff)', borderRadius: 12, border: '2px solid #ddd6fe' }}>
                     <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#6d28d9', marginBottom: '1rem' }}>✓ Exercise Complete!</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: '1.25rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: '1.25rem' }}>
                         <div style={{ background: 'white', padding: '0.75rem', borderRadius: 10, textAlign: 'center', border: '1px solid #e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
                             <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Duration</p>
                             <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#059669' }}>{GAME_DURATION}s</p>
-                        </div>
-                        <div style={{ background: 'white', padding: '0.75rem', borderRadius: 10, textAlign: 'center', border: '1px solid #e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
-                            <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Avg Stability</p>
-                            <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#7c3aed' }}>{avgStability}%</p>
                         </div>
                         <div style={{ background: 'white', padding: '0.75rem', borderRadius: 10, textAlign: 'center', border: '1px solid #e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
                             <p style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: 4 }}>Score</p>

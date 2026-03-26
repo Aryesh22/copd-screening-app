@@ -187,50 +187,125 @@ export interface Topic {
     img: string;
     bg: string;
     description: string;
+    symptoms?: string[];
     facts: string[];
 }
 
 export const TOPICS: Topic[] = [
     {
         label: 'COPD',
-        img: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=280&h=340&fit=crop',
+        img: '/images/copd-hero.png',
         bg: '#e0f2fe',
-        description: 'Chronic Obstructive Pulmonary Disease (COPD) is a chronic inflammatory lung disease causing obstructed airflow. It\'s the third leading cause of death worldwide.',
-        facts: ['Affects 300+ million people globally', 'Caused mainly by smoking (85–90% of cases)', 'Spirometry test confirms diagnosis', 'Treatable but not curable', 'Pulmonary rehab improves quality of life'],
-    },
-    {
-        label: 'Pulmonary Rehab',
-        img: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=280&h=340&fit=crop',
-        bg: '#d1fae5',
-        description: 'Pulmonary Rehabilitation is a medically supervised program combining exercise, education, and support to reduce symptoms and improve quality of life for lung disease patients.',
-        facts: ['Reduces COPD hospitalizations by 39%', 'Typically 6–8 weeks, 3 sessions per week', 'Includes breathing exercise training', 'Nutritional counseling included', 'Psychological support provided'],
+        description: 'Chronic Obstructive Pulmonary Disease (COPD) is a progressive lung condition that gradually makes breathing more difficult due to damaged airways and lung tissue, leading to reduced airflow and less efficient oxygen exchange. It encompasses conditions like emphysema and chronic bronchitis, and was the fourth leading cause of death globally in 2021.',
+        symptoms: [
+            'Persistent cough that won\'t go away',
+            'Shortness of breath, especially during physical activity',
+            'Wheezing and chest tightness',
+            'Frequent respiratory infections',
+            'Excess mucus (sputum) production',
+            'Fatigue and unintended weight loss in later stages',
+        ],
+        facts: [
+            'Affected approximately 213 million people globally as of 2021 (Wikipedia)',
+            'Was the 4th leading cause of death worldwide in 2021, causing ~3.65 million deaths (Wikipedia)',
+            'Tobacco smoking is the most significant risk factor, linked to over 70% of cases in high-income countries (Wikipedia)',
+            'Indoor air pollution from burning biomass fuels is a major risk factor in developing countries (Wikipedia)',
+            'Almost 90% of COPD deaths in people under 70 occur in low- and middle-income countries (Wikipedia)',
+            'Spirometry test is used to confirm diagnosis; treatable but not curable (Wikipedia)',
+        ],
     },
     {
         label: 'Asthma',
-        img: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=280&h=340&fit=crop',
+        img: '/images/asthma-hero.png',
         bg: '#ede9fe',
-        description: 'Asthma is a condition in which your airways narrow and swell, producing extra mucus, making breathing difficult. Unlike COPD, asthma attacks are often fully reversible.',
-        facts: ['Affects 260 million people worldwide', 'Often triggered by allergens or exercise', 'Inhalers are the primary treatment', 'Can coexist with COPD (ACOS)', 'Childhood asthma may improve with age'],
+        description: 'Asthma is a common long-term inflammatory disease of the airways characterised by variable and recurring symptoms including wheezing, coughing, chest tightness, and shortness of breath. During an asthma attack, the airways become swollen, narrow, and produce excess mucus, making it difficult to breathe. It is the most common chronic disease among children.',
+        symptoms: [
+            'Recurrent episodes of wheezing',
+            'Persistent or intermittent cough (especially at night or early morning)',
+            'Chest tightness and shortness of breath',
+            'Rapid breathing and difficulty exhaling',
+            'Symptoms triggered by allergens, cold air, exercise, or infections',
+        ],
+        facts: [
+            'Affected approximately 262 million people worldwide in 2019 and caused ~461,000 deaths (Wikipedia)',
+            'Prevalence varies significantly between countries, ranging from 1% to 29% (Wikipedia)',
+            'More common in boys during childhood, but more prevalent in women during adulthood (Wikipedia)',
+            'Caused by a combination of genetic and environmental factors, including allergens and air pollution (Wikipedia)',
+            'Low- and middle-income countries account for over 80% of asthma-related mortality (Wikipedia)',
+            'Diagnosis is based on symptom patterns, response to therapy, and spirometry testing (Wikipedia)',
+        ],
     },
     {
         label: 'Lung Cancer',
-        img: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=280&h=340&fit=crop',
+        img: '/images/lung-cancer.png',
         bg: '#fee2e2',
-        description: 'Lung cancer is the leading cause of cancer death globally. COPD patients have a 2–5x higher risk. Early detection through CT screening dramatically improves survival rates.',
-        facts: ['Annual CT scan recommended for heavy smokers 50–80', 'COPD is an independent lung cancer risk factor', '5-year survival rate is 26% (all stages)', 'Immunotherapy has improved outcomes', 'Smoking cessation reduces risk significantly'],
+        description: 'Lung cancer is the most diagnosed and deadliest cancer globally. Smoking is the leading cause, responsible for approximately 85% of all cases. The disease is often diagnosed at advanced stages when treatment options are limited, but early detection through CT screening can dramatically improve survival rates.',
+        symptoms: [
+            'A persistent cough that does not go away',
+            'Coughing up blood (haemoptysis)',
+            'Unexplained shortness of breath and chest pain',
+            'Hoarseness and unexplained weight loss',
+            'Bone pain and headaches',
+            'Recurrent respiratory infections such as bronchitis or pneumonia',
+        ],
+        facts: [
+            '2.2 million cases reported globally in 2020, resulting in 1.8 million deaths (Wikipedia)',
+            'Smoking is responsible for approximately 85% of all lung cancer cases (Wikipedia)',
+            'Average age of diagnosis is 70 years; rare in individuals younger than 40 (Wikipedia)',
+            'Around 19% of individuals diagnosed survive five years from diagnosis across all stages (Wikipedia)',
+            'Earliest stage (IA1) has a 92% five-year survival vs. 0% at stage IVB (Wikipedia)',
+            'Two main types: non-small cell lung carcinoma (NSCLC) and small cell lung carcinoma (SCLC) (Wikipedia)',
+        ],
     },
     {
         label: 'Sleep Apnea',
-        img: 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=280&h=340&fit=crop',
+        img: 'https://images.unsplash.com/photo-1531353826977-0941b4779a1c?w=560&h=480&fit=crop',
         bg: '#fef3c7',
-        description: 'Obstructive Sleep Apnea (OSA) causes repeated interruptions in breathing during sleep. When combined with COPD, it\'s called "overlap syndrome" and requires specialized treatment.',
-        facts: ['Affects 1 billion people worldwide', '40% of COPD patients also have sleep apnea', 'CPAP/BiPAP therapy is highly effective', 'Untreated OSA worsens heart disease risk', 'Weight loss can reduce severity in some cases'],
+        description: 'Obstructive Sleep Apnea (OSA) is a common sleep-related breathing disorder characterised by recurrent episodes of complete or partial obstruction of the upper airway during sleep. These episodes lead to reduced or absent airflow, causing drops in blood oxygen saturation and disrupted sleep, with significant cardiovascular and neurocognitive consequences.',
+        symptoms: [
+            'Loud snoring and witnessed breathing pauses during sleep',
+            'Gasping or choking sounds during sleep',
+            'Excessive daytime sleepiness and fatigue',
+            'Morning headaches and dry mouth upon waking',
+            'Difficulty concentrating and mood changes',
+            'Insomnia and increased blood pressure',
+        ],
+        facts: [
+            'Estimated to affect 936 million to 1 billion people aged 30–69 globally (Wikipedia)',
+            'More common in men than women, with approximately a 2:1 ratio (Wikipedia)',
+            'Obesity is a major risk factor, present in 60–70% of individuals with OSA (Wikipedia)',
+            'Untreated OSA increases risk of heart attack, stroke, hypertension, and heart failure (Wikipedia)',
+            'Common symptoms include loud snoring, witnessed breathing pauses, and excessive daytime sleepiness (Wikipedia)',
+            'CPAP/BiPAP therapy is the primary and highly effective treatment (Wikipedia)',
+        ],
+    },
+    {
+        label: 'Pneumonia',
+        img: '/images/pneumonia.png',
+        bg: '#dcfce7',
+        description: 'Pneumonia is an inflammatory condition of the lung primarily affecting the small air sacs known as alveoli. These alveoli become inflamed and can fill with pus and fluid, making breathing painful and limiting oxygen intake. It is the single largest infectious cause of death in children worldwide.',
+        symptoms: [
+            'Productive cough with phlegm or pus',
+            'Chest pain that worsens with breathing or coughing',
+            'High fever with sweating and chills',
+            'Shortness of breath and fatigue',
+            'Nausea, vomiting, and diarrhoea',
+            'Confusion (especially in older adults)',
+        ],
+        facts: [
+            'Affects approximately 450 million people annually, about 7% of the world population (Wikipedia)',
+            'Resulted in 3.0 million deaths in 2016, making it the 4th leading cause of death worldwide (Wikipedia)',
+            'Largest single infectious cause of death in children — killed over 808,000 under-fives in 2017 (Wikipedia)',
+            'Rates highest in children under 5 and adults over 75 years of age (Wikipedia)',
+            'Occurs about five times more frequently in the developing world vs. developed world (Wikipedia)',
+            'Caused primarily by viruses or bacteria; vaccines, handwashing, and not smoking help prevent it (Wikipedia)',
+        ],
     },
 ];
 
+
 export const NAV_SECTIONS = [
     { label: 'Health Conditions', items: ['COPD', 'Asthma', 'Lung Cancer', 'Sleep Apnea', 'Pneumonia'], section: 'topics' },
-    { label: 'Dashboard', items: ['Overview', 'Medications', 'Breathing', 'Health Log', 'Emergency'], section: 'dashboard' },
+    { label: 'Dashboard', items: ['Overview', 'Medications', 'Breathing', 'Health Log', 'Harmonic Echo', 'Emergency'], section: 'dashboard' },
     { label: 'Tools', items: ['X-Ray Analysis', 'COPD Assistant'], section: 'tools' },
-    { label: 'Featured', items: ['Latest Research', 'Expert Interviews', 'Patient Stories', 'Q&A'], section: 'trending' },
 ];
